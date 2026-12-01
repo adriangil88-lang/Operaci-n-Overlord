@@ -1,0 +1,36 @@
+Operation Overlord digital — un solo archivo HTML, sin conexión.
+Overlord_max.html: texturas y mapa a máxima resolución (PC / iPad). Overlord_lite.html: ligera para móvil.
+Ábrelo en Safari/Chrome. Menú: escenario, bando (o espectador IA vs IA), dificultad, gráficos.
+Controles: táctil (1 dedo arrastrar, 2 dedos zoom/giro/inclinar, toque = elegir); ratón (arrastrar, botón derecho girar, rueda zoom); WASD/QE.
+
+NOVEDADES
+- ↶ Deshacer: retrocede decisiones de tu turno hasta el último punto en que el rival no se benefició de un resultado aleatorio ya conocido; si rehaces, el azar puede salir distinto.
+- 🎬 Repetición: vuelve a ver el turno anterior del rival; botón ×1/×½ para la velocidad.
+- ×1/×½: velocidad de la cámara guiada durante el turno de la IA.
+- 📖 PDFs: desplegable con reglamento reciente, reglamento del mod y hoja de ayuda de bloques; buscador de palabras con resaltado.
+- La IA decide por autoaprendizaje en todas las elecciones opcionales (movimiento, ataque, retiradas, apoyos, ocupación, planes especiales…).
+
+VERSIÓN 2 (pantalla de inicio, partidas, online…)
+- Pantalla de inicio: Continuar (autoguardado), Nueva partida, Partidas guardadas, Partida online, Entrenar la IA, Reglas PDF, Ajustes.
+- Guardado: autoguardado en cada decisión tuya + guardados con nombre (☰ → Guardar partida). Se reconstruyen por reproducción determinista.
+- 🧠 Entrenar la IA: autojuego IA contra IA en segundo plano (nivel, nº de partidas, escenarios); se puede parar y se conserva lo aprendido.
+- 👁 Mapa sin fichas: un toque oculta todas las fichas, otro las devuelve a su sitio.
+- ☰ → Ajustes → «Confirmar mis acciones» (desactivado por defecto): resumen con Confirmar/Cancelar antes de ejecutar.
+- Rival iluminado: anillos (amarillo activa, gris origen, azul destino, rojo ataque), flechas, fichas que brillan y aviso con lo que hizo; 📋 lista las acciones.
+- Doble toque: sobre una carta/ficha = zoom; sobre un sector = detalle de todas sus unidades.
+- Fichas con deslizamiento animado (arco al viajar lejos).
+- Vertical: mapa arriba y panel de acciones abajo. Horizontal: mapa a pantalla completa y acciones en desplegable.
+- Online (WebRTC, sin servidor): el anfitrión crea un código, el invitado responde con otro; solo se intercambian una vez.
+
+
+=== v3 (mejoras de interfaz) ===
+- Paneles inferiores (bottom sheet) en vez de ventanas modales; el mapa sigue visible y tocable.
+- HUD simplificado: botón 🧰 Herramientas con botones etiquetados (≥44 px), ↶ Deshacer flotante, chip "Te toca / La IA juega".
+- Sonido y vibración (la vibración no funciona en iOS Safari). Se activan/desactivan en Ajustes.
+- Registro y rastro del rival clicables: llevan la cámara a la acción; "centrar en lo último".
+- Tabla de combate compacta y animada (dados rodantes, impactos); desglose y tabla completa en "Ver desglose".
+- Tutorial interactivo (Inicio > Tutorial guiado, o 🧰 > Tutorial), pistas contextuales y 💡 "Sugerir jugada" (la IA te propone).
+- Gestos: pulsación larga = inspeccionar sector; doble toque = zoom/desglose (se mantiene).
+- Accesibilidad: tamaño de texto, alto contraste, rastro con símbolos (★ ○ ● ⚔) además de color.
+- Rendimiento: render en reposo reducido, barra de carga, indicador de autoguardado.
+- Online: código también como QR (escaneo con cámara solo donde el navegador lo soporta), estado de conexión, reconexión tras un corte (requiere intercambiar un código nuevo).
