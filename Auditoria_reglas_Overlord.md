@@ -101,3 +101,38 @@ Se recomputan con la transcripción de las tarjetas (`ops_notes.txt`), no con la
 Mutaciones sobre este test: Goodwood con 2 sectores, Bluecoat siempre, Pocket sin condición, Stack sin condición, Britany que no registra el regreso / no recoloca Divisiones / vuelve 1 semana antes → todas detectadas.
 
 **Resultado**: 150 partidas más (3 niveles, fuzz 0,3): 0 violaciones. `RULES_REV` = 10.
+
+## 25. Quinta pasada frase a frase (v3.6): cartas de evento
+
+Método: comparación carta a carta de las 86 cartas de evento (transcripción `cards_notes.txt` + hoja de cartas alemanas leída de la imagen) contra `events.js` y `combat.js`.
+
+**Fallos reales corregidos (5):**
+1. Carta 57 *Bombing*: no se retiraba del juego tras usarse (casilla «Remove after»).
+2. *Heroes of Normandie*: «4th» también afectaba a la 4th AD; ahora solo a la 4th ID.
+3. *Coup de Bluff*: la exclusión de sectores Objetivo usaba un campo inexistente (`.type`) y nunca se aplicaba.
+4. *Regroup*: el destino se validaba con `.type` (inexistente) y la carta nunca funcionaba; ahora exige sector Mayor, no controlado por el rival, a ≤2 sectores.
+5. *Attentat at the Wolfsschanze* (carta 41): la bandera se activaba pero nunca se aplicaba al combate. Ahora, toda la semana: el alemán que ataca +1 ATK; que defiende +1 DEF y el atacante −1 (flecha roja).
+
+**Verificación:** `data_check` 86/86 tarjetas coinciden (coste, alternativa, retirada); `events_directed.js` 9/9 (mutaciones de Regroup y Attentat detectadas); `ops_directed.js` 31/31; auditoría IA vs IA ~170 partidas adicionales (fácil/media/difícil, fuzz 0.2–0.4): 0 violaciones, 0 caídas; selfplay difícil OK; tests de interfaz sin errores de consola. RULES_REV = 11.
+
+**(Los límites de esta sección se cerraron en la §26.)**
+
+
+## 26. Sexta pasada (v3.7): efectos restantes de eventos, OdB, Festungen, 3 jugadores, estáticas
+
+Se leyeron las cartas directamente de las imágenes (hojas de eventos) y se compararon con el motor.
+
+**Fallos reales corregidos (6):**
+1. **Tighten Up! (21, 22, 73, 74)** no hacía nada (la bandera se activaba y nunca se leía). Ahora UN Cuerpo del bando que la juega puede terminar en un Sector Secundario tras mover, retirarse/replegarse o conquistarlo; solo ese Cuerpo, solo durante esa semana; puede atacar desde allí.
+2. **Erwin Rommel (44)** no hacía nada: ahora los refuerzos alemanes no pueden usar el tren esa semana.
+3. **To The Death (47, 48)**: la carta bloqueaba la retirada del *defensor* sin importar el bando (si SHAEF defendía, bloqueaba las retiradas de SHAEF) y no afectaba a los atacantes alemanes; además solo se podía jugar atacando. Ahora afecta a las Divisiones alemanas (ataquen o defiendan; no a los Cuerpos) en retirada y repliegue, y SHAEF puede jugarla en cualquier combate.
+4. **Efficient Tactic (28, 29, 58, 59)**: si un bando la jugaba, el otro ya no podía jugar la suya; ahora cada carta fuerza una asignación y pueden jugarse varias.
+5. **Air Ban (80–82)**: no se respetaba «no más de 2 marcadores» (la carta se pagaba y se perdía).
+6. **11.1 tres jugadores**: faltaba el intercambio de cartas de Evento 1 por 1 entre los dos jugadores SHAEF («no pueden regalarse»). Implementado al comienzo de cada semana (la regla dice «en cualquier momento»; se modela un punto fijo por semana, con ventana para el humano y decisión aprendida para la IA).
+Además, **Regroup (27, 75, 76)**: «2 Sectors away» se interpreta ahora como distancia **exactamente 2** (el reglamento escribe «1 or 2 Sectors» cuando quiere un rango, y «a Major Sector situated 2 Sectors away» para la distancia exacta).
+
+**Verificado sin cambios:** Faster! (+2 sectores, solo al bando que la juega, sin bono si ataca), Storm/Mulberry (−2 PS, se restablece), Wunderwaffen (−2 PS), Resistance (desplaza una llegada una semana), Flak 88 (devuelve al Blindado a su sector y no se activa), Headswapping (5 Divisiones activadas), 3.2 huecos del OdB por símbolo (nuevo oráculo dinámico, ~200 000 comprobaciones/lote, 0 violaciones), nacionalidades, Cuerpo solo en Sector Mayor (con excepción Tighten Up!), Festungen (fichas por mes, −2, PV semanal y final, retirada al conquistar), 11.3 estáticas (1 PS al mover; 0 en OdB o recién llegadas; sin PS no se mueven; retirada de 1 sector).
+
+**Pruebas:** `events_directed.js` 40/40 (mutaciones de To the Death, Rommel, Tighten Up!, Air Ban, Regroup detectadas); `ops_directed` 31/31; `data_check` 45+86; ~250 partidas IA vs IA nuevas (fácil/media/difícil, fuzz 0.3): 0 violaciones, 0 caídas; Tighten Up! ejercitada 25 veces por lote. RULES_REV = 12.
+
+**Límites que persisten:** el intercambio de cartas «en cualquier momento» se ofrece una vez por semana; la cláusula «o una estación de tren más» de la carta Faster! de SHAEF (77/78) no tiene efecto porque SHAEF no usa trenes (reglamento 2.1.2/7.4.2); el descarte de Festungen al cambiar de mes (con PV de «fin de mes») se apoya en el glosario, no en el texto de 6.2, que el PDF entrega ilegible.

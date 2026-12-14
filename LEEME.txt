@@ -55,3 +55,9 @@ VERSIÓN 2 (pantalla de inicio, partidas, online…)
 v3.4 (14-dic-2026) – Auditoría «100 % exacto»: 3 fallos corregidos (Sin Suministro por activación, capacidad con Cuerpos recogidos, caminos obsoletos). Ver Auditoria_reglas_Overlord.md §22.
 
 v3.5 (14-dic-2026) – Operación Britany: el Cuerpo ahora vuelve 2 semanas después a un sector objetivo de SHAEF. Test dirigido de operaciones y oráculo de efectos de especiales. Ver Auditoria_reglas_Overlord.md §24.
+
+== v3.6 ==
+Auditoría frase a frase de las cartas de evento. Corregido: Bombing (57) se retira del juego; Heroes of Normandie solo 4th ID; Coup de Bluff respeta sectores Objetivo; Regroup funciona; Attentat (41) ahora da sus bonificaciones en combate. Ver Auditoria_reglas_Overlord.md §25.
+
+== v3.7 ==
+Corregido: Tighten Up! implementada; Rommel (sin trenes); To The Death afecta a las Divisiones alemanas; Efficient Tactic jugable por ambos bandos; Air Ban máx. 2 marcadores; Regroup a distancia exacta 2; 3 jugadores: intercambio de cartas entre jugadores SHAEF. Ver Auditoria_reglas_Overlord.md §26.
