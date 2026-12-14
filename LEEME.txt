@@ -34,3 +34,24 @@ VERSIÓN 2 (pantalla de inicio, partidas, online…)
 - Accesibilidad: tamaño de texto, alto contraste, rastro con símbolos (★ ○ ● ⚔) además de color.
 - Rendimiento: render en reposo reducido, barra de carga, indicador de autoguardado.
 - Online: código también como QR (escaneo con cámara solo donde el navegador lo soporta), estado de conexión, reconexión tras un corte (requiere intercambiar un código nuevo).
+
+
+=== v3.1 (auditoría de reglas por autojuego) ===
+- ~900 partidas IA vs IA con fuzz, auditor independiente y oráculo de combate: 0 violaciones. Ver Auditoria_reglas_Overlord.md.
+- Corregidos: huecos de OdB, capacidad de Cuerpos al marcharse, revalidación de caminos/ataques entre combates, bonus de Puntos Estratégicos por ruta, Reconocimiento y Puente Destruido, refuerzos de unidades ya presentes o destruidas, entre otros.
+- Los guardados antiguos pueden no reproducirse igual.
+
+
+=== v3.2 (segunda auditoría: suministro, refuerzos, operaciones y datos) ===
+- Correcciones: Sin suministro solo al moverse o luchar (11.2.2), estación falsa en START_E, depósitos de Cobra/París, Sabotage 5/24 solo en junio, operaciones canceladas re-planificables en la campaña, capacidad tras revalidar un ataque.
+- Nuevos oráculos automáticos de suministro (7.3.1, 11.2.1) y refuerzos (7.4); ~380 partidas más sin violaciones.
+- Las partidas guardadas llevan sello de versión de reglas: las antiguas avisan al cargarlas.
+- Cerebros de la IA reentrenados con las reglas corregidas.
+
+- v3.2b: retirada nunca hacia sectores con enemigo, no se ataca un sector ya conquistado en la misma activación, contraataque sin unidades destruidas.
+
+- v3.3: nuevo botón 🧰 Herramientas → «Fichas: símbolos OTAN» / «Fichas ilustradas». Alterna al instante el aspecto de las fichas (SHAEF azul, Alemania rojo; XX división, XXX cuerpo; aspa = infantería, óvalo = blindados; valor de combate y nombre). Se recuerda entre partidas.
+
+v3.4 (14-dic-2026) – Auditoría «100 % exacto»: 3 fallos corregidos (Sin Suministro por activación, capacidad con Cuerpos recogidos, caminos obsoletos). Ver Auditoria_reglas_Overlord.md §22.
+
+v3.5 (14-dic-2026) – Operación Britany: el Cuerpo ahora vuelve 2 semanas después a un sector objetivo de SHAEF. Test dirigido de operaciones y oráculo de efectos de especiales. Ver Auditoria_reglas_Overlord.md §24.
