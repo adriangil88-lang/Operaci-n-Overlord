@@ -136,3 +136,33 @@ Además, **Regroup (27, 75, 76)**: «2 Sectors away» se interpreta ahora como d
 **Pruebas:** `events_directed.js` 40/40 (mutaciones de To the Death, Rommel, Tighten Up!, Air Ban, Regroup detectadas); `ops_directed` 31/31; `data_check` 45+86; ~250 partidas IA vs IA nuevas (fácil/media/difícil, fuzz 0.3): 0 violaciones, 0 caídas; Tighten Up! ejercitada 25 veces por lote. RULES_REV = 12.
 
 **Límites que persisten:** el intercambio de cartas «en cualquier momento» se ofrece una vez por semana; la cláusula «o una estación de tren más» de la carta Faster! de SHAEF (77/78) no tiene efecto porque SHAEF no usa trenes (reglamento 2.1.2/7.4.2); el descarte de Festungen al cambiar de mes (con PV de «fin de mes») se apoya en el glosario, no en el texto de 6.2, que el PDF entrega ilegible.
+
+## 27. Séptima pasada (v3.8)
+
+**Fallos reales corregidos**
+- Orden de doctrinas (8.3.1, pasos 9-10): ahora elige primero el atacante y después el defensor (antes al revés).
+- Corps sin divisiones que se retiran: ahora pueden terminar en Sector menor si está activo Tighten Up!.
+- Bonificación de plan (6.1 y 10): solo puntúa con 2 o más Operaciones del mismo Plan completadas (+1 PV por cada una), lo que coincide con los dos textos del reglamento. Se verificó que la lectura alternativa («1 lograda de 2 planificadas») contradice 6.1.
+
+**Revisado sin cambios**
+- Secuencia de combate 8.3.1 pasos 1-8, mazos de combate, reset y retirada de Shaken (7.1), PV de fin de partida, Festungen finales, divisiones agotadas, doctrinas (15A / US 1 / BR 2 / PZW).
+- Planificación 6.1: 4 a 6 Operaciones Estratégicas (6 a 8 en Paris), máximo 2 Estratégicas por semana y Especiales sin límite semanal, de acuerdo con las reglas.
+
+**Comprobaciones**: ops_directed 31/31, events_directed 44/44, data_check 45 tarjetas y 86 eventos sin discrepancias, auditoría 100 partidas (fácil y difícil, con fuzz 0.3) sin violaciones ni caídas, autoaprendizaje difícil 4 partidas correctas, pruebas de interfaz sin errores de consola.
+
+**Sin verificar con oráculo dinámico**: etiquetas de victoria específicas por escenario, límite de gasto de PV, compra de espías (7.2) y recompra de apoyos (7.3.2), y el rango de doctrina (interpretado como 0 a 2 sectores).
+
+## 28. Octava pasada (v3.9): verificación de lo que quedaba pendiente
+
+**Fallos reales corregidos (todos de 11.2.2, División Sin Suministro)**
+- Un Cuerpo que se mueve más de 1 Sector arrastraba a sus Divisiones Sin Suministro en la Orden de Batalla; ahora se desprende de ellas (3.2: «puede desprender cualquiera de sus Divisiones»).
+- Una División Sin Suministro podía reforzar un ataque (reforzar es atacar), ser recogida y atacar con el grupo, o ser recogida a más de 1 Sector; ahora no.
+- Replegarse (retirada voluntaria) y Ruptura/Contraataque de una División Sin Suministro eran de 2 Sectores (o 2 para blindadas); ahora 1.
+- Etiquetas de victoria: SHAEF usa «Victoria histórica» (10-14) y «Victoria mayor» (15+); Alemania «mayor» (10-14) y «total» (15+), según las tablas de cada escenario.
+
+**Verificado sin cambios (con test dirigido nuevo supply_intel_directed.js, 29 comprobaciones y mutaciones detectadas)**
+7.2 Inteligencia (1 espía gratis, 2 PV por adicional, 1 carta SHAEF por espía, PV de la carta revelada, descarte y Fortitude); 7.3.2 mejora de estado (2 SP infantería, 3 SP blindada, un paso por fase); 7.3.3 movilizar apoyos (1 SP); 7.4.2 refuerzos adicionales (test de 3 bombas una sola vez, 1 PV por División, Fortitude gratis); 5 límite de gasto de PV (casilla de 15, confirmado en la imagen del reglamento) y fin de partida a 15 al final de la semana; depósitos y preparación de escenarios; planificación 6.1 (máx. 2 estratégicas por semana, rangos 4-6 / 6-8).
+
+**Interpretaciones que se mantienen**: rango de doctrina 0-2 Sectores (el cuerpo defensor en el propio sector cuenta); la División de Fortitude exige haber superado el test de Alto Mando (glosario: «una sola prueba superada»).
+
+**Comprobaciones**: auditoría 3 semillas × 3 niveles × 40 partidas sin violaciones; ops 31/31, eventos 44/44, suministro 29/29, data_check sin discrepancias; interfaz sin errores.

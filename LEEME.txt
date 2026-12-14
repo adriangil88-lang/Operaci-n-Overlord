@@ -1,3 +1,5 @@
+v3.9 - Octava pasada: reglas de Sin Suministro (11.2.2), etiquetas de victoria por bando. Informe: seccion 28.
+v3.8 - Septima pasada: orden de doctrinas (atacante primero), Tighten Up! en retirada de corps, bonificacion de plan. Informe: seccion 27.
 Operation Overlord digital — un solo archivo HTML, sin conexión.
 Overlord_max.html: texturas y mapa a máxima resolución (PC / iPad). Overlord_lite.html: ligera para móvil.
 Ábrelo en Safari/Chrome. Menú: escenario, bando (o espectador IA vs IA), dificultad, gráficos.
