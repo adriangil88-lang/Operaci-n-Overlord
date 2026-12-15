@@ -166,3 +166,18 @@ Además, **Regroup (27, 75, 76)**: «2 Sectors away» se interpreta ahora como d
 **Interpretaciones que se mantienen**: rango de doctrina 0-2 Sectores (el cuerpo defensor en el propio sector cuenta); la División de Fortitude exige haber superado el test de Alto Mando (glosario: «una sola prueba superada»).
 
 **Comprobaciones**: auditoría 3 semillas × 3 niveles × 40 partidas sin violaciones; ops 31/31, eventos 44/44, suministro 29/29, data_check sin discrepancias; interfaz sin errores.
+
+## 29. Novena pasada (v4.0)
+
+**Fallos reales corregidos**
+- 2.3 Zonas de Lanzamiento: el combate de una Zona ocupada por el enemigo se cancelaba siempre (el motor veía su propia División como «sector ya ocupado»). Ahora se resuelve, sin Apoyos para ninguno de los dos bandos y sin retirada de las Divisiones SHAEF a un Sector Marítimo; solo las otras Divisiones aerotransportadas americanas pueden reforzar el ataque. En los escenarios entregados no hay alemanes en las Zonas al empezar, por lo que no se manifestaba.
+- 2.4.1 / 2.1.1: un refuerzo alemán colocado en un Sector Objetivo con marcador de control SHAEF no retiraba el marcador (ni daba los 2 PV de reconquista); al marcharse, el sector seguía contando como SHAEF.
+- 11.2.2 (de la pasada anterior, ya incluida): Sin Suministro no ataca, no se mueve más de 1 Sector, ni arrastrado por su Cuerpo.
+
+**Método nuevo**: barrido de mutaciones automático sobre líneas con referencia a reglas (30 mutantes): los supervivientes eran equivalentes o estaban en comentarios; permitió detectar la falta de oráculo del control de objetivos (añadido) y revisar 2.3.
+
+**Oráculos nuevos**: control de Sectores Objetivo tras cada activación; Sin Suministro (ataque, refuerzo, movimiento). Un oráculo de Divisiones Agotadas se retiró por dar falsos positivos (el motor ya filtra esas unidades antes de combatir).
+
+**Comprobaciones**: ops 31/31, eventos 44/44, suministro/inteligencia/zonas/control 35/35, data_check sin discrepancias, auditoría 6 tandas × 30 partidas sin violaciones, interfaz sin errores.
+
+**Sin verificar con oráculo dinámico**: 7.4.4 (traslado de Cuerpos entre Ejércitos), puentes destruidos (probado solo con tests de operaciones), Muralla del Atlántico 8.3.6 frente a texto garbled del PDF, y las interpretaciones ya indicadas.
