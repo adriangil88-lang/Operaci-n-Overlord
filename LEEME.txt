@@ -1,3 +1,19 @@
+v4.6 (revisión final): leídas todas las ediciones oficiales (dic. 2025, jun. v1.2, ago. ES, nov., erratas abril); sin cambios de motor; ver §36–§37.
+
+v4.6: contrastado con la fe de erratas oficial (abril 2026) y el reglamento español (agosto 2026): Fortitude vuelve a exigir la Prueba; Thury-Harcourt confirmado; II C.C pertenecía por error al Ejército británico en todos los escenarios (corregido); ver §36.
+
+v4.5: Fortitude sin Prueba; en junio los adicionales solo por la carta de Evento; Campaña SHAEF canadienses como la hoja; nuevo oráculo 7.4.2; ver §35.
+
+v4.4: hoja SHAEF de Campaña contrastada (2 apoyos sobrantes quitados); la IA elige los marcadores ASSIGN SHA/EXH por autoaprendizaje; Thury-Harcourt y canadienses de Campaña documentados como decisiones; ver §34.
+
+v4.3: hojas de Neptune, París y Campaña leídas en imagen; llega la Nebelwerf Bde (JUN3), apoyos de Bretagne en París, orden de ocupación tras conquistar (8.3.10); ver §33.
+
+v4.2: hojas de Cobra leídas en imagen; elección del dueño en «ASSIGN SHA/EXH»; apoyos X sin usar fuera de la caja (Cobra/París); ver §32.
+
+v4.1 (verificación): corregidos el plazo del marcador de Sabotaje/Puente, la regla de aerotransportadas del 6 de junio, erratas de Cobra (Rouen, La Haye) y el traslado obligatorio del I Cuerpo; ver §31 de Auditoria_reglas_Overlord.md.
+
+v4.1 (verificación, sin cambios en el motor): 7.4.4 y 8.3.6 contrastadas con el PDF; ver §30 de Auditoria_reglas_Overlord.md.
+
 v4.0 - Novena pasada: Zonas de Lanzamiento (2.3), control de objetivos al llegar refuerzos (2.4.1). Informe: seccion 29.
 v3.9 - Octava pasada: reglas de Sin Suministro (11.2.2), etiquetas de victoria por bando. Informe: seccion 28.
 v3.8 - Septima pasada: orden de doctrinas (atacante primero), Tighten Up! en retirada de corps, bonificacion de plan. Informe: seccion 27.
