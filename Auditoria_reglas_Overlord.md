@@ -273,3 +273,95 @@ Descargadas y leídas desde la web oficial de VUCA: **reglamento de diciembre de
 - **II C.C antes de su Ejército:** el reglamento (todas las ediciones) solo dice «los canadienses están bajo mando británico»; el motor lo trata como británico hasta que entra el 1.er Ejército canadiense y entonces lo pasa a él, con sus apoyos en el Orden de Batalla (igual que el traslado del I Cuerpo). Ningún texto dice más.
 - **Diferencias entre ediciones (diciembre → junio → noviembre)** revisadas en bloque (≈ 220 cambios sustantivos): Festungen boca abajo y reveladas, Zonas de Lanzamiento, Cajas (Boxed) reescritas, un Cuerpo en Festung no está obligado a retirarse, el atacante debe obtener CV ≥ 8 contra un sector solo con Cuerpo, Sainte-Mère-Église opcional, glosario de Control/Depósito. Todo esto ya estaba implementado y auditado en v3.8–v4.5 contra la edición de noviembre.
 - **Qué significa «100 %»:** no puedo demostrarlo; sí puedo decir que cada frase de los cinco documentos oficiales se ha contrastado y que lo que queda son **cuatro lecturas de texto ambiguo** (doctrina 0–2, Fortitude con Prueba, junio solo por la propia carta de Evento, omisión de Thury-Harcourt en noviembre), cada una apoyada por más textos que su alternativa. Si VUCA publica una aclaración oficial, se cambian en una línea.
+
+
+## §38 — Segunda auditoría profunda con un oráculo independiente (v4.7)
+
+**Oráculo 2 (`oracle2.js`)**, escrito aparte de `audit.js`/`audit_ext.js`: no envuelve ninguna función del motor; solo observa el estado público en cada decisión de la IA y lo contrasta con cálculos propios sobre `data.json` en bruto (grafo, tipos de sector, calendario) y sobre el texto del reglamento.
+Comprobaciones: L1 libro de PV reconstruido desde el registro (importes 2/2/1, quién puntúa, gastos de PV con sentido); L2 marcador dentro de ±15; L3 conservación de unidades y destruidas que no resucitan; L4 desplazamientos con camino en el grafo; L5 estados 0–2; L6 cada cambio de control de Objetivo tiene su PV; L7 capacidad de Sectores (tipos M/O/S del JSON) y Cuerpo solo en Mayor (salvo Tighten Up!); L8 calendario de refuerzos (cada unidad citada está en juego o consta por qué espera); L9 nivel de victoria recalculado; L10 divisiones agotadas = PV; R1 impactos = ⌊CV rival/4⌋; R2 destinos de retirada (≤2 sectores, no al atacado, no adyacente a enemigo salvo mar —«los Sectores Marítimos se consideran no adyacentes»—, no Objetivo enemigo, estáticas 1 sector); R3 alcance de movimiento y destino de Cuerpos.
+Prueba de mutación: impactos +1 (R1), quitar el recorte de PV (L2) y quitar la regla de adyacencia en retiradas (R2) se detectan los tres.
+
+**Fallo real encontrado y corregido:** el marcador de PV no se recortaba en la última casilla. Podía quedar en −17 y, si luego puntuaba el rival dentro de la misma semana, el resultado final difería del de un marcador físico (que no pasa de ±15; los PV sobrantes se pierden). `addVP` ahora recorta a ±15 (regla 5/5.1). `audit.js` ajustado al recorte; test dirigido nuevo (82 comprobaciones en `supply_intel_directed`).
+**Mejora menor:** cuando una Caja de refuerzos alemana está bloqueada y no hay caja contigua libre, las unidades esperan y ahora se anuncia con ventana informativa y mensaje (antes era silencioso).
+
+**Resultados:** oráculo 2: 40 partidas difíciles (45.000 decisiones), 24 fáciles, 24 medias, 12 + 8 de contraste: 0 violaciones, 0 caídas. `audit.js` tras el cambio: 24 medias, 20 difíciles, 24 fáciles: 0 violaciones. Tests: ops 31, events 44, supply_intel 82, data_check 45+86, selfplay y 6 pruebas de interfaz sin errores. RULES_REV = 22.
+
+**Sin verificar por el oráculo 2 (sigue sin afirmarse el 100 %):** suministro 11.2 (grafo de carreteras/ferrocarril), valor de combate completo (solo se comprueba el número de impactos, no la suma de bonos), símbolos de destrucción de Apoyo de la pista de daño (solo se verifican contra la transcripción del tablero), efectos de cartas de Evento y las cuatro lecturas ambiguas ya listadas (doctrina 0–2, Fortitude con Prueba, junio sin adicionales, Thury-Harcourt en la errata de noviembre).
+
+
+## §39 — Verificación completa con el oráculo 2 (v4.8)
+
+Tandas con `oracle2.js` sobre los 4 escenarios y los 3 niveles (fuzz 0,2): 40 fáciles, 40 medias, 40 difíciles (primera tanda); 36 medias + 36 difíciles tras los arreglos; 40 difíciles + 40 medias finales (otras semillas): ≈ 500.000 decisiones observadas, 0 violaciones y 0 caídas en las tandas finales. `audit.js` (48 partidas más) y los tests dirigidos también limpios.
+
+**Fallo real encontrado y corregido:** la carta de Evento 34 «Arrivederci Dolce Italia» colocaba la 16. SS-D en Domfront aunque allí hubiera un Cuerpo con el Orden de Batalla lleno (el Sector quedaba con Cuerpo + División libre, contra 2.1/3.2/8.2.3). Ahora la carta solo es jugable si la División cabe (`capacityOK`). Test dirigido nuevo con mutación comprobada (supply_intel_directed: 84).
+**Aclaraciones del oráculo (falsos positivos descartados):** Sectores Marítimos no cuentan como adyacentes (p. 16 del reglamento); un Cuerpo puede quedarse en Secundario por Tighten Up! en semanas posteriores hasta que se active; las Divisiones de un Cuerpo SHAEF sin espacio esperan con él; Resistance retrasa una llegada alemana.
+**Mejora de transparencia:** cuando una Caja de refuerzos alemana bloqueada deja unidades esperando, ahora queda registrado qué unidades esperan.
+RULES_REV = 23. Sin verificar (igual que §38): suministro 11.2, suma completa de bonos del valor de combate, símbolos de la pista de daño, efectos de Eventos y las cuatro lecturas ambiguas. No afirmo exactitud del 100 %.
+
+## §40 (v4.9) Oráculo independiente ampliado: «verificar todo profundamente»
+Sin cambios en el motor (RULES_REV 23). Se amplió `oracle2.js` con:
+- **R4** recálculo completo del valor de combate (tabla 8.3.7): CV de unidades, Aturdido −1, Agotado −2, Fuera de Suministro −2, Apoyos por nombre (p.22), Flak 88, penalización de sector (objetivo −3 / mayor −2 / secundario −1 / mar 0), Festung −2, infantería defensora −1 (ART/HOBART), puntos estratégicos (máximo entre aristas paralelas; Fortificación/Muralla solo si ataca SHAEF; puente destruido 3; Reconocimiento −1), cartas contra el mazo 4.2.2, atentado; el residuo se atribuye a doctrina/eventos (doctrina exige Cuerpo de Ejército ≤2 sectores).
+- **R6** suministro 11.2 con BFS propio (ocupación/control enemigo, cajas bloqueadas, destinos alemán y SHAEF).
+- **R5/R1** pista de daño leída de la imagen del tablero (filas HITS y SUPP, valores 1–32): impactos = floor(v/4) (tope 8), símbolo de destrucción de Apoyo en 3,7,11,15,19,23,26,27,30 y doble en 31; se comprueba que se destruyen al menos tantos Apoyos usados como símbolos.
+Resultados: 120 partidas (40 fácil, 40 media, 40 difícil; 4 escenarios; fuzz 0,25), ~144.000 decisiones, 4.921 CV recalculados: 0 violaciones, 0 caídas. Mutaciones detectadas: sanción de objetivo 3→2 (R4), quitar bloqueo por ocupación enemiga (R6), no destruir Apoyos (R5, 49 avisos).
+Sigue sin verificar por oráculo: efectos de cartas de evento, valores numéricos de doctrinas, rutas de suministro por cajas con PS de cruce, valores CV de unidades (imágenes de bloques) y las cuatro lecturas ambiguas ya documentadas.
+
+## §41 (v4.10) Oráculo de cartas de Evento (R7) — segunda ampliación de «verificar todo profundamente»
+Motor sin cambios (RULES_REV 23). `oracle2.js` incorpora una tabla propia de las 86 cartas (transcrita de `cards_notes.txt`, sin usar `OVL.EVENTS`) y envuelve cada carta jugada comprobando, con el estado antes/después:
+- bando propietario, ventana de juego (incluidas las de julio/agosto), coste en PS y PV, retirada del juego;
+- usos alternativos (+1 PS / +1 ATK/DEF) permitidos por cada carta;
+- bonos de combate (+2/+3 según unidad o nación implicada, solo atacante/defensor según la carta; Rangers/Lovat por el Apoyo);
+- efectos: Lost Supply/Captured Supply +2 PS, Jubilant (SP↔PV con tope), Lüttich +3 PV, Feeling Blue, Snipers, Fatal Error, Buried Tigers, Headswapping (5 divisiones alemanas), Coup de Bluff (agotada, no en Objetivo), Repos, Führer's Fury, Arrivederci, Flak 88, Y'R'Pleut, Rommel, Dollmann.
+Además L9 reconoce la victoria inmediata de la Operación «Victory» (lectura: «two-star Victory» = Victoria Mayor SHAEF).
+Resultados: 6 lotes de 40 partidas (easy/medium/hard, 4 escenarios, fuzz 0,25–0,3), ~16.000 cartas jugadas, 0 violaciones del motor. Falsos positivos del oráculo corregidos: Feeling Blue retira la carta rival (no la propia), Jubilant con el marcador de PV ya en −15, «6th AD» blindada vs «6th Airborne» (Red Devils). Mutaciones detectadas: Lost Supply +1 y «Hidden in the Ruins» +1.
+Sin verificar finamente (solo coste/ventana): Regroup, Efficient Tactic, To the Death, Resistance, Bad Weather, Storm, Air Ban, Bombing, Replacement, cartas de Caja adicional, Tighten Up!, Faster!, Initiative, Sicherheitsdienst, Ian Fleming, destrucción de Apoyos por Tiffy/PIATs/Bazookas/Flakvierling (efecto no medido).
+
+## §42 (v4.11) Oráculo ampliado (doctrinas exactas + efectos de eventos) — FALLO REAL CORREGIDO
+**Fallo del motor hallado por el oráculo (R7):** las cartas «A L'Arvoyure!» (42), «Y'a Plus Dégun Ici!» (43) y «Degemer Mat!» (7) («Engage a Division from the … Additional Box») se pagaban (2 PS) y se retiraban del juego **sin hacer nada**: en `events.js` había dos definiciones de `P.playEvent` y el caso `addBox` solo estaba en la copia muerta. Se eliminó la copia duplicada y se añadió el caso a la definición viva; si la caja de refuerzo no tiene sitio libre, la División espera en ella con aviso. Test dirigido nuevo (events_directed 47; mutación verificada). RULES_REV 24.
+**Oráculo:** (a) valor exacto de las Doctrinas (15. Armee +2 DEF defensa; 1st US +2 ATK ataque; 2nd British +1 por División británica de Infantería; Panzergruppe West +1 por División Acorazada alemana): 281+ usos, 0 fallos, mutación detectada; (b) efectos de Air Ban, Bombing, Replacement, Verlorenes Paradies, Cajas adicionales, Regroup (2 unidades, Sector Mayor, a 2 Sectores, no controlado por el rival), Tighten Up!, Faster!, Attentat, To the Death, Culin, Efficient Tactic y destrucción de Apoyos (Flakvierling, PIATs, Bazookas, Tiffy).
+Resultados tras la corrección: oracle2 40 easy/40 medium/40 hard (0 violaciones), audit.js 24 hard 0, ops 31, events 47, supply_intel 84, data_check 45+86 sin discrepancias, selfplay OK, UI sin errores.
+Sin verificar finamente: Resistance, Bad Weather, Storm (efectos), Initiative, Sicherheitsdienst, Ian Fleming, valores CV de unidades (imágenes de bloques), rutas de suministro con cajas de cruce de caminos, y las cuatro lecturas ambiguas ya documentadas.
+
+## §43 (v4.11, ampliación) Efectos restantes de eventos en el oráculo
+R7 comprueba además Bad Weather (aplaza una División que llega esa semana), Resistance (desplaza una llegada alemana de esa semana), Sicherheitsdienst (Espía gratuito), Ian Fleming (descarta la Operación) y Storm (solo Mulberry existente). 120 partidas (easy/medium/hard), 0 violaciones. Motor sin cambios respecto a §42.
+Sigue sin verificar: el sorteo de Storm (cartas robadas), Initiative (se juega fuera de `playEvent`), valores CV de unidades (imágenes de bloques), suministro por cajas de cruce de caminos y las lecturas ambiguas documentadas.
+
+## §44 (v4.12) Valores de unidades, Storm, Initiative y suministro por Cruces de caminos — SEGUNDO FALLO REAL CORREGIDO
+**Valores de combate de las 112 unidades:** comprobados contra las texturas de los bloques del mod (cara frontal de cada bloque, 4 hojas de contacto): nombre, CV, tipo (Infantería/Acorazada/Cuerpo) y marcadores rojos de «Estática» (265, 711, 243, 266, 716, 709) coinciden con el motor en las 112 (script `units_check.js`, 0 discrepancias).
+**Storm (10/11) e Initiative (25/26):** tests dirigidos con mazo controlado (con Bomba en cualquiera de las 2 cartas → un Mulberry dañado; sin Bomba, ninguno; se roban exactamente 2) y la Iniciativa alemana se activa. events_directed 58.
+**Suministro/movimiento por Cruces de caminos (2.7):** el oráculo R6 ahora aplica también la «línea virtual» de los Cruces de caminos boxed. Detectó un **fallo real**: `buildGraph` no registraba como extremos de un punto estratégico los sectores de las aristas que compartían carretera con otra (p. ej. LAIGLE–MORTAGNE con el cruce X12), de modo que el cruce X12 no estaba «boxed» por LAIGLE y MORTAGNE y unidades alemanas cortadas (331. ID, 16. FD, 85. ID, 346. ID en la partida paris#9930) figuraban como abastecidas; el mismo error afectaba al movimiento y a la retirada por esos cruces. Corregido (`spEnds` completo para todos los puntos) + test dirigido (supply_intel 85; mutación: 6 extremos faltantes detectados). RULES_REV 25.
+Regresión: oracle2 120 partidas (easy/medium/hard) 0 violaciones; audit.js 24 hard + 24 medium 0; ops 31, events 58, supply_intel 85; data_check 45+86; selfplay OK; UI sin errores.
+**Sigue sin verificarse (decisión tuya o fuera de mi alcance):** las cuatro lecturas ambiguas (doctrina 0–2 sectores, Fortitude/Prueba de Alto Mando, junio sin refuerzos adicionales salvo cartas, Thury-Harcourt en la errata de noviembre) y la lectura de «Victory» (two-star = Victoria Mayor). Son decisiones de interpretación del reglamento; ningún oráculo puede resolverlas: necesito tu confirmación.
+
+## §45 Contraste con las Erratas y Aclaraciones oficiales (8 abril 2026, resumen)
+Fuente: vucasims.com/pages/downloads → OO_Errata_Clarifications_v1.0_APRIL_8_2026.pdf (leído solo como resumen).
+- Cobra: 4 StuG Bde (no 5) → motor: 4. OK. 243. ID en La Haye-du-Puits y 2. PzD en Villers-Bocage → ya corregido (§32).
+- Ferrocarril: solo Alemania mueve por tren en Refuerzos (`trainEligible` exige side G). OK.
+- Espías: primer espía gratis, cada adicional 2 PV (`ops.js` free=1+freeSpy; spendVP 2). OK.
+- Cartas de Operación Estratégica: el mes impreso no restringe (`planOperations` no filtra las estratégicas por mes). OK.
+- Objetivos: 2 PV al tomar/retomar (reglamento 2.1.1; la copia de RulesPal dice 1 PV en 2.1.1 y 2 en 5.1 — el PDF oficial dice 2; motor: 2).
+- Cartas: 151 reales (no 153); el motor no depende del total.
+Pruebas: ops 31, events 58, supply/intel 85 sin fallos; oracle2 12 partidas hard (seed 9950) sin violaciones, solo las notas conocidas.
+Sin cerrar (no hay fuente): doctrina 0–2 sectores, Fortitude↔prueba de Alto Mando, «Victory» de dos estrellas, Thury-Harcourt. Pendiente: PDF de erratas original y reglas vivas de BGG.
+
+## §46 Pasada independiente con un segundo texto del reglamento (RulesPal) — 0 discrepancias
+Se extrajeron del texto público todos los números y pasos de las secciones 2–9 y escenarios, y se compararon con el motor:
+- Mazos de combate (10 cartas: SHAEF 0,1,2,2,3,3,3,4,4,5; Alemán 0,2,2,3,3,3,4,4,5,5) = `ccDef`. Mano de 5 cartas de Evento.
+- Penalizaciones de sector −3/−2/−1 (`combat.js` L411); bonos de punto estratégico +1/+2/+3/+4 y Puente Destruido +3 (`spBonusOf`).
+- PS iniciales de SHAEF: Creully 3, Colleville 2, Bayeux 1, Sainte-Mère-Église 1, Cherbourg 3, Le Havre 3 (`phases.js` L192); mejora 2 PS Infantería / 3 PS Blindados; movilizar apoyo 1 PS.
+- Depósitos con 2 PS en campaña (Cherbourg, Saint-Lô, Caen, Argentan, Le Havre, Dieppe); victoria inicial: fácil SHAEF 0, equilibrado 5, fácil Alemania 10 (Neptune/Cobra) u 8 (resto).
+- Ronda 1 de junio: movimiento 1–2 sectores y sin Ruptura/Contraataque; LXXXI AK cuesta 2 PV en su primera activación; opción C de daños (destruir 2 apoyos) solo con ≥2 apoyos; contraataque solo si el atacante abandonó un sector de origen; ≥8 de daño para conquistar sector sin División; ruptura: Infantería 1, Blindados 2.
+- Espía: primero gratis, adicional 2 PV; tren: solo alemanes; Operaciones Estratégicas sin restricción de mes.
+Resultado: coincide todo. Nota: RulesPal contradice al PDF en 1 PV vs 2 PV por objetivo (el PDF oficial dice 2; motor 2).
+Sigue sin fuente: doctrina 0–2 sectores, Fortitude↔Alto Mando, «Victory» de dos estrellas, Thury-Harcourt.
+
+## §47 (v4.13) Relectura del PDF original (reglamento de noviembre 2026) — 4 DISCREPANCIAS REALES CORREGIDAS
+Se extrajo el texto del PDF por bloques (limpio, sin columnas mezcladas) y se leyeron las páginas 7–13, 15–29 y 36 comparándolas con el motor. Además se revisaron las imágenes de los recuadros «ERRATA» y «PRECISION» del propio reglamento, que eran más recientes que las transcripciones de las cartas usadas hasta ahora:
+1. **15. Armee (tablero, p.15 y errata p.29):** «In Defense: −2 to the opponent's Combat Value». El motor sumaba +2 a la DEFENSA propia (efecto distinto: el daño que sufre un bando depende del valor del RIVAL). Ahora resta 2 al valor del ATACANTE (`computeCV`). Oráculos (oracle2 R4, audit.js) actualizados; mutación (volver a +2 DEF) detectada.
+2. **Regroup (cartas 27/75/76), recuadro PRECISION p.11:** «Units may be up to 2 sectors away from the chosen Sector» (antes: exactamente 2) y «cannot be played during the opponent's turn» (antes solo se podía jugar una vez, al inicio de la fase). Ahora se ofrece al comienzo del turno propio de cada activación (ventana `turnStart`, solo el jugador al que le toca) y las unidades pueden estar a 0–2 Sectores del destino.
+3. **Rangers lead the way (71) y Lord Lovat (72), ERRATA p.7:** +2 ATK/+2 DEF (antes +1) si activas al menos un Apoyo Commandos **o** Rangers PROPIO (antes: cada carta solo su apoyo, y se miraban los apoyos de ambos bandos).
+4. **Operaciones Especiales, ERRATA p.13:** «Allo Adolf» solo en AGOSTO (antes junio) y «Pfrrfrllr» solo en JUNIO (antes agosto).
+5. **Escenario París, ERRATA p.29:** reserva del 15. Armee = FLAK + Sturm Flak Rgt (antes FLAK + Artillerie).
+Contrastado y sin cambios: hoja de Cobra (errata p.28: Gold, Carpiquet, Rouen, La Haye-du-Puits, Caen y refuerzos de julio), mazos de combate 4.2.2, costes, bonos, ruptura/contraataque, suministro 11.2, tren, estáticas 11.3, Boxed 2.7, resultados 8.3.8, fin de semana 9 y fin de partida 10.
+Pruebas v4.13: ops 31, events 67 (nuevos: Regroup 0–2 y turno propio, Rangers/Lovat, meses de Allo Adolf/Pfrrfrllr), supply/intel 85; oracle2 120 partidas (40 easy/40 medium/40 hard, 4 escenarios) 0 violaciones; audit.js 24 hard + 24 medium 0 violaciones; data_check 45+86, units_check 112: 0 discrepancias; selfplay y UI (smoke, t_assign, tnato) sin errores.
+Sigue sin fuente: doctrina a 0 sectores (el texto dice «1 o 2»; el glosario «2»), Fortitude↔prueba de Alto Mando, «Victory» de dos estrellas, Thury-Harcourt.

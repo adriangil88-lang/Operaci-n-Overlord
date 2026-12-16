@@ -1,3 +1,17 @@
+v4.13 (§47): 5 DISCREPANCIAS REALES con el reglamento de noviembre 2026 corregidas: 15. Armee (-2 al valor del rival), Regroup (hasta 2 sectores, solo en turno propio), Rangers/Lord Lovat (+2 con Commandos o Rangers), meses de Allo Adolf/Pfrrfrllr, reserva del 15. Armee en París.
+
+v4.12 (§44): FALLO CORREGIDO: extremos de Cruces de caminos incompletos (boxed). 112 unidades verificadas con los bloques. Storm/Initiative con test.
+
+v4.11 (§42): FALLO CORREGIDO: cartas 42/43/7 (Caja adicional) no hacían nada. Oráculo con doctrinas exactas y más efectos de eventos.
+
+v4.10 (§41): oracle2.js con oráculo de cartas de Evento (R7). Motor sin cambios.
+
+v4.9 (§40): oracle2.js ampliado (CV completo, suministro, pista de daño). Motor sin cambios.
+
+v4.8: verificación completa con el oráculo 2 (oracle2.js). Corregido: la carta 34 no coloca la 16. SS-D donde no cabe. Ver §39.
+
+v4.7: segunda auditoría con oráculo independiente (oracle2.js, incluido). Corregido: el marcador de PV se recorta en ±15; aviso cuando una caja de refuerzos bloqueada no tiene salida. Ver §38.
+
 v4.6 (revisión final): leídas todas las ediciones oficiales (dic. 2025, jun. v1.2, ago. ES, nov., erratas abril); sin cambios de motor; ver §36–§37.
 
 v4.6: contrastado con la fe de erratas oficial (abril 2026) y el reglamento español (agosto 2026): Fortitude vuelve a exigir la Prueba; Thury-Harcourt confirmado; II C.C pertenecía por error al Ejército británico en todos los escenarios (corregido); ver §36.
